@@ -19,6 +19,7 @@ commands below.
   repeated failures pause the plugin on the server.
 - No secrets in the code or the manifest. Settings are visible to the admin.
 - Keep the license free (an SPDX id) and the repository public: the index only lists public, attested builds.
+  The template itself is MIT-0, so the plugin may take any free license its author chooses.
 
 ## What is in this repository
 

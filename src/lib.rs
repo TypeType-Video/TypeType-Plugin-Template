@@ -33,7 +33,7 @@ pub fn manifest() -> serde_json::Value {
         "api": 1,
         "name": "Example videos",
         "description": "Fake videos that show how a plugin answers TypeType.",
-        "license": "MIT",
+        "license": "MIT-0",
         "capabilities": ["search", "video"],
         "network": {"fetch": [], "media": [service::HOST], "urls": [service::HOST]},
         "tests": [

@@ -43,4 +43,4 @@ pull request on [TypeType-Plugins](https://github.com/TypeType-Video/TypeType-Pl
 
 ## License
 
-The template is MIT, so your plugin can use any free license.
+The template is under [MIT-0](LICENSE): copy it, no attribution needed, and give your plugin any free license.
