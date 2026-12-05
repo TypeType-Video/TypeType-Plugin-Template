@@ -126,6 +126,13 @@ WASM=target/wasm32-unknown-unknown/release/<crate>.wasm
 run `test` and one `run` of every capability against the real service, and check that a missing video gives
 `upstream_not_found`.
 
+## Try it in a TypeType server
+
+As an admin of your own server, send the build to `POST /admin/plugins/upload` with `{"wasm": "<base64>"}`. The
+first answer is `409 plugin_approval_required` with the hosts to approve: send the same body again with
+`"approve": <that policy>`. The service then shows in every app. A `409 plugin_host_taken` means another plugin in
+service already owns the links of one of your `network.urls` hosts: disable it, or claim other hosts.
+
 ## Publish
 
 1. Push to a public repository. Set `version` in `Cargo.toml`, then push the tag `v<version>`: the CI attests the
