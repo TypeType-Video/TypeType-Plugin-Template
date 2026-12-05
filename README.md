@@ -1,4 +1,10 @@
-# TypeType plugin template
+<div align="center">
+  <img src="https://raw.githubusercontent.com/TypeType-Video/TypeType/main/assets/banner.svg" alt="TypeType" width="100%">
+  <h1>TypeType Plugin Template</h1>
+  <p>A working TypeType server plugin to start your own from.</p>
+</div>
+
+You want to know the current position of TypeType about AI ? Go check [this](https://github.com/TypeType-Video/TypeType/blob/dev/AI_TRANSPARENCY.md).
 
 A working TypeType server plugin to start from. It answers `search` and `video` with fake videos, and has
 everything a plugin needs: the protocol types, unit tests, and a CI that builds the `.wasm`, checks it with the
