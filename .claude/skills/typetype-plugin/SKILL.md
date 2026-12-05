@@ -66,14 +66,14 @@ the next page; empty means the first page, an empty `nextPage` means the last.
 | --- | --- | --- |
 | `info` | nothing | the manifest |
 | `search` | `{query, page}` | `SearchPage {items, nextPage}` |
-| `video` | `{url}` | `Video`: the item fields, `description`, counts, `tags`, `category`, `license`, `streams {hls, files}`, `subtitles` |
+| `video` | `{url}` | `Video`: the item fields, `description`, counts, `tags`, `category`, `license`, `streams {hls, dash, files}`, `subtitles` |
 | `channel` | `{url, page}` | `Channel {url, name, avatarUrl, description, subscriberCount, bannerUrl, videos, nextPage}` |
 | `comments` | `{url, page}` | `CommentPage {comments, nextPage, disabled}` |
 | `trending` | `{page}` | `SearchPage` |
 | `resolve_url` | `{url}` | `{kind}` with `video`, `channel` or `unknown`; optional, without it every link is a video |
 
-Streams: give `hls` (a master playlist) when the service has one, else `files` with `kind` `muxed`, `video` or
-`audio`, `mimeType`, `height`, `fps` and `contentLength`. Use absolute https URLs on hosts listed in
+Streams: give `hls` (a master playlist) or `dash` (an MPD) when the service has one, else `files` with `kind`
+`muxed`, `video` or `audio`, `mimeType`, `height`, `fps` and `contentLength`. Use absolute https URLs on hosts listed in
 `network.media`.
 
 ## Errors
@@ -125,6 +125,7 @@ WASM=target/wasm32-unknown-unknown/release/<crate>.wasm
 ./typetype-plugin test $WASM                # the manifest tests, against the real service
 ./typetype-plugin run $WASM search "query"  # any function: search, video, channel, comments, trending, resolve
 ./typetype-plugin run -settings settings.json -v $WASM video "https://..."
+./typetype-plugin protocol                  # every function, type and limit, from the server's own types
 ```
 
 `-settings` takes a JSON object of setting values, `-v` prints the plugin logs. Before you call the work done,
