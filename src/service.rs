@@ -56,7 +56,7 @@ pub fn video(url: &str) -> Result<Video, Report> {
         description: format!("The description of {}.", item.title),
         streams: Streams {
             hls: format!("https://{HOST}/streams/{id}/master.m3u8"),
-            files: Vec::new(),
+            ..Default::default()
         },
         item,
         ..Default::default()

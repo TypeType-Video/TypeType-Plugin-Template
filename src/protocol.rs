@@ -81,6 +81,8 @@ pub struct Video {
 pub struct Streams {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub hls: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub dash: String,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub files: Vec<StreamFile>,
 }
