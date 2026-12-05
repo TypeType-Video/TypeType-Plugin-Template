@@ -21,13 +21,16 @@ commands below.
 - `src/lib.rs`: the exported functions and the manifest.
 - `src/service.rs`: the service itself, with the fake catalog to replace, and its unit tests.
 - `src/protocol.rs`: the protocol v1 types. Do not change their JSON shape: the server reads exactly these fields.
-- `.github/workflows/ci.yml`: tests, builds the `.wasm`, checks it with the server engine, and on a `v*` tag
-  attests the build and publishes the release.
+- `.github/workflows/release.yml`: on a `v*` tag, tests, builds the `.wasm`, checks it with the server engine,
+  attests the build and publishes the release. It must stay on GitHub Actions: only they sign the attestation the
+  index checks.
+- `.woodpecker/ci.yaml`: the same checks on every push and pull request, for the template's own Woodpecker CI. Keep
+  it if you use Woodpecker, otherwise delete it or port it to your own CI.
 
 ## First changes
 
 1. In `Cargo.toml`, set `name`, `description` and `license`. Put the crate name, with `-` replaced by `_`, in
-   `CRATE` in `.github/workflows/ci.yml`.
+   `CRATE` in `.github/workflows/release.yml` and in the `.wasm` path of `.woodpecker/ci.yaml`.
 2. In `src/lib.rs`, set the manifest `id` (a reversed domain you control, or `io.github.<you>.<service>`),
    `name`, `description`, `license` and `homepage` (https).
 3. In `src/service.rs`, set `HOST` and replace `catalog()` with real requests.
