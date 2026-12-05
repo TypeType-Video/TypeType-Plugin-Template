@@ -1,0 +1,40 @@
+# TypeType plugin template
+
+A working TypeType server plugin to start from. It answers `search` and `video` with fake videos, and has
+everything a plugin needs: the protocol types, unit tests, and a CI that builds the `.wasm`, checks it with the
+TypeType engine and publishes an attested release.
+
+## Start
+
+1. Click **Use this template** on GitHub and clone your new repository.
+2. Follow [AGENTS.md](AGENTS.md): what to rename, the manifest, the functions, the errors, the network rules, and
+   how to test and publish. The same guide is a skill in `.claude/skills/typetype-plugin`, so an AI agent can
+   follow it too.
+
+## Build and test
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo test
+cargo build --release --target wasm32-unknown-unknown
+```
+
+Then check the `.wasm` with the `typetype-plugin` tool, which runs it in the same engine and with the same limits as
+the server:
+
+```sh
+./typetype-plugin validate target/wasm32-unknown-unknown/release/typetype_plugin_example.wasm
+./typetype-plugin test target/wasm32-unknown-unknown/release/typetype_plugin_example.wasm
+./typetype-plugin run target/wasm32-unknown-unknown/release/typetype_plugin_example.wasm search example
+```
+
+[AGENTS.md](AGENTS.md) says how to build the tool from TypeType-Server-Go.
+
+## Publish
+
+Push a tag `v<version>` that matches `Cargo.toml`: the CI attests the build and publishes the release. Then open a
+pull request on [TypeType-Plugins](https://github.com/TypeType-Video/TypeType-Plugins) to list it.
+
+## License
+
+The template is MIT, so your plugin can use any free license.
