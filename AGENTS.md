@@ -137,9 +137,11 @@ service already owns the links of one of your `network.urls` hosts: disable it, 
 
 ## Publish
 
-1. Push to a public repository. Set `version` in `Cargo.toml`, then push the tag `v<version>`: the CI attests the
+1. For an icon in the catalog, add a square PNG named `icon.png` at the root: 64 to 512 pixels wide, at most
+   64 KiB. Never SVG, which the index refuses. Without it, the catalog shows a neutral puzzle piece.
+2. Push to a public repository. Set `version` in `Cargo.toml`, then push the tag `v<version>`: the CI attests the
    build and publishes a release with the `.wasm`.
-2. Open a pull request on TypeType-Video/TypeType-Plugins that adds `community/<name>.toml`, as its
+3. Open a pull request on TypeType-Video/TypeType-Plugins that adds `community/<name>.toml`, as its
    `CONTRIBUTING.md` says, with the files `tools/build_index.py --tool ./typetype-plugin` generates.
-3. The index CI checks the attestation, the manifest and the tests again. A new version is a new
+4. The index CI checks the attestation, the manifest and the tests again. A new version is a new
    `[[versions]]` block; keep the older ones.

@@ -38,7 +38,8 @@ the server:
 
 ## Publish
 
-Push a tag `v<version>` that matches `Cargo.toml`: the CI attests the build and publishes the release. Then open a
+Add a square `icon.png` at the root (64 to 512 pixels, at most 64 KiB, no SVG) to show an icon in the catalog. Push a
+tag `v<version>` that matches `Cargo.toml`: the CI attests the build and publishes the release. Then open a
 pull request on [TypeType-Plugins](https://github.com/TypeType-Video/TypeType-Plugins) to list it.
 
 ## License
