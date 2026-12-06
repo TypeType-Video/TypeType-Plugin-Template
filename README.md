@@ -10,6 +10,17 @@ A working TypeType server plugin to start from. It answers `search` and `video` 
 everything a plugin needs: the protocol types, unit tests, and a CI that builds the `.wasm`, checks it with the
 TypeType engine and publishes an attested release.
 
+## Start with your AI agent
+
+In the plugin catalog of your instance, pick your agent to get a command that creates a plugin project from the
+template, with the instructions your agent reads. You can also run it yourself:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TypeType-Video/TypeType-Plugin-Template/main/install.sh | sh -s -- claude
+```
+
+Replace `claude` with `codex`, `opencode`, `gemini`, `cursor` or `copilot` for another agent.
+
 ## Start
 
 1. Click **Use this template** on GitHub and clone your new repository.
