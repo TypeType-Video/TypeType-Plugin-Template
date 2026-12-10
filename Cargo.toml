@@ -6,6 +6,9 @@ license = "MIT-0"
 description = "A TypeType plugin"
 publish = false
 
+[features]
+account = []
+
 [lib]
 crate-type = ["cdylib", "rlib"]
 

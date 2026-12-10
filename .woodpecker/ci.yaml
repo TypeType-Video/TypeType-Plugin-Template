@@ -25,7 +25,10 @@ steps:
       - cargo test --locked
       - cargo build --release --locked --target wasm32-unknown-unknown
       - cp target/wasm32-unknown-unknown/release/typetype_plugin_example.wasm plugin.wasm
-      - sha256sum plugin.wasm
+      - cargo clippy --locked --all-targets --features account -- -D warnings
+      - cargo build --release --locked --target wasm32-unknown-unknown --features account
+      - cp target/wasm32-unknown-unknown/release/typetype_plugin_example.wasm account.wasm
+      - sha256sum plugin.wasm account.wasm
 
   - name: validate
     image: golang:1.27.4-alpine3.24@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf
@@ -35,3 +38,4 @@ steps:
       - (cd /tmp/server && CGO_ENABLED=0 go build -o /tmp/typetype-plugin ./cmd/typetype-plugin)
       - /tmp/typetype-plugin validate plugin.wasm
       - /tmp/typetype-plugin test plugin.wasm
+      - /tmp/typetype-plugin validate account.wasm
