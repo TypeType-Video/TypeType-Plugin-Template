@@ -119,6 +119,9 @@ While it runs for a user, the plugin can also call these host functions, which a
 - `tt_socket_open` `{id, url, headers}`: a `wss://` URL on port 443 of a `network.sockets` host. At most 2 sockets
   per user and 200 per plugin. Messages arrive in `socket_message`: at most 256 KiB each (a larger one arrives as
   `tooLarge`), 120 a minute (`dropped` counts the skipped ones).
+- After the far end drops a socket, the next open waits 1 second, doubling up to 5 minutes while sockets keep
+  dropping within a minute; until then `tt_socket_open` answers `too_soon` with the wait in its detail. Set a timer
+  for that long instead of reopening at once.
 - `tt_socket_send` `{id, text}`: at most 64 KiB, 120 a minute. `tt_socket_close` `{id}`.
 - `tt_timer_set` `{id, delayMs}`: calls `timer` once after 1 second to 15 minutes; set it again to repeat. At most
   8 per user. `tt_timer_clear` `{id}`.
