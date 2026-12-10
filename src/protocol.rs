@@ -1,6 +1,7 @@
 //! The TypeType plugin protocol, version 1: what the server sends and what it accepts back.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 
 #[derive(Deserialize)]
 pub struct UrlRequest {
@@ -190,4 +191,131 @@ impl<T> From<Result<T, Report>> for Envelope<T> {
 
 fn is_zero(n: &i64) -> bool {
     *n == 0
+}
+
+/// A request for `tt_http_fetch`. `timeout_ms` only shortens the 10 s limit.
+#[derive(Serialize, Default, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct FetchRequest {
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub method: String,
+    pub url: String,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub body: String,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub timeout_ms: i64,
+}
+
+#[derive(Deserialize, Default, Debug)]
+#[serde(default)]
+pub struct FetchResponse {
+    pub status: i64,
+    pub url: String,
+    pub headers: BTreeMap<String, String>,
+    pub body: String,
+    pub error: Option<HostError>,
+}
+
+/// Why the host refused a request: a fetch, a socket or a timer.
+#[derive(Deserialize, Default, Debug, PartialEq)]
+#[serde(default)]
+pub struct HostError {
+    pub code: String,
+    pub detail: String,
+}
+
+/// The user a call is for, in a plugin linked to accounts. `id` is opaque and only this plugin sees it; settings
+/// come as strings (`"true"` for a bool), secrets as the user typed them. Never log, store or return a secret.
+#[derive(Deserialize, Default, Debug, Clone)]
+#[serde(default)]
+pub struct AccountRef {
+    pub id: String,
+    pub settings: BTreeMap<String, String>,
+    pub secrets: BTreeMap<String, String>,
+}
+
+pub const PLAYING: &str = "playing";
+pub const PAUSED: &str = "paused";
+pub const STOPPED: &str = "stopped";
+
+/// What the user plays now. A stopped event carries no video.
+#[derive(Deserialize, Default, Debug, Clone)]
+#[serde(default, rename_all = "camelCase")]
+pub struct PlaybackEvent {
+    pub state: String,
+    pub video_url: String,
+    pub title: String,
+    pub channel_name: String,
+    pub channel_url: String,
+    pub thumbnail_url: String,
+    pub position_ms: i64,
+    pub duration_ms: i64,
+    pub is_live: bool,
+    pub speed: f64,
+    pub at: i64,
+}
+
+#[derive(Deserialize, Default, Debug)]
+#[serde(default)]
+pub struct PlaybackRequest {
+    pub account: AccountRef,
+    pub event: PlaybackEvent,
+}
+
+/// A text frame from a socket the plugin opened for this user, or the news that it closed.
+#[derive(Deserialize, Default, Debug)]
+#[serde(default, rename_all = "camelCase")]
+pub struct SocketMessage {
+    pub account: AccountRef,
+    pub socket: String,
+    pub text: String,
+    pub too_large: bool,
+    pub dropped: i64,
+    pub closed: bool,
+    pub reason: String,
+}
+
+#[derive(Deserialize, Default, Debug)]
+#[serde(default)]
+pub struct TimerRequest {
+    pub account: AccountRef,
+    pub timer: String,
+}
+
+/// A request for `tt_socket_open`: `wss://` on a host of `network.sockets`.
+#[derive(Serialize, Default, Debug)]
+pub struct SocketOpen {
+    pub id: String,
+    pub url: String,
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub headers: BTreeMap<String, String>,
+}
+
+#[derive(Serialize, Default, Debug)]
+pub struct SocketSend {
+    pub id: String,
+    pub text: String,
+}
+
+#[derive(Serialize, Default, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct TimerSet {
+    pub id: String,
+    pub delay_ms: i64,
+}
+
+/// Names a socket or a timer, for `tt_socket_close` and `tt_timer_clear`.
+#[derive(Serialize, Default, Debug)]
+pub struct Handle {
+    pub id: String,
+}
+
+/// What `tt_socket_*` and `tt_timer_*` answer.
+#[derive(Deserialize, Default, Debug)]
+#[serde(default)]
+pub struct HostResult {
+    pub ok: bool,
+    pub error: Option<HostError>,
 }
