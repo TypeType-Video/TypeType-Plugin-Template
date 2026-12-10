@@ -179,13 +179,16 @@ WASM=target/wasm32-unknown-unknown/release/<crate>.wasm
 ./typetype-plugin run $WASM search "query"  # any function: search, video, channel, comments, trending, resolve
 ./typetype-plugin run -settings settings.json -v $WASM video "https://..."
 ./typetype-plugin run -account account.json $WASM playback playing "https://..." "A title"
+./typetype-plugin session -account account.json -gateway gateway.example.org=127.0.0.1:8765 $WASM playing
 ./typetype-plugin protocol                  # every function, type and limit, from the server's own types
 ```
 
 `-settings` takes a JSON object of setting values, `-v` prints the plugin logs. `-account` takes
 `{"settings": {...}, "secrets": {...}}` as a user would fill them in; the plugin logs of such a call are never
-printed and secrets are taken out of the output. Sockets and timers answer `no_session` in the tool, since only
-the server keeps a session for each user: try them on your own server. Before you call the work done,
+printed and secrets are taken out of the output. `run` makes one call, so sockets and timers answer `no_session`
+there. `session` keeps a session open as the server does (`-wait`, 30 s by default) and prints every call it makes:
+`-gateway host=127.0.0.1:port` sends the sockets of an approved host to a local plain WebSocket server, so you can
+play the far end yourself. Set `TYPETYPE_PLUGIN_CACHE` to a directory to keep compiled modules between runs. Before you call the work done,
 run `test` and one `run` of every capability against the real service, and check that a missing video gives
 `upstream_not_found`.
 
