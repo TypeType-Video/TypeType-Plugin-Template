@@ -6,9 +6,10 @@
 
 You want to know the current position of TypeType about AI ? Go check [this](https://github.com/TypeType-Video/TypeType/blob/dev/AI_TRANSPARENCY.md).
 
-A working TypeType server plugin to start from. It answers `search` and `video` with fake videos, and has
-everything a plugin needs: the protocol types, unit tests, and a CI that builds the `.wasm`, checks it with the
-TypeType engine and publishes an attested release.
+A working TypeType server plugin to start from. The default build is a video service that answers `search` and
+`video` with fake videos; `--features account` builds a plugin that users turn on for their own account, which
+receives what they play. Both come with everything a plugin needs: the protocol types, unit tests, and a CI that
+builds the `.wasm`, checks it with the TypeType engine and publishes an attested release.
 
 ## Start with your AI agent
 

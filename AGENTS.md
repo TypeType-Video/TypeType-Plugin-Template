@@ -1,14 +1,22 @@
 # Writing a TypeType plugin
 
-A TypeType plugin adds a video service to a TypeType server. It is a WebAssembly module that the server runs in a
-sandbox (Extism). Every app (web, Android, TV, Kodi) then shows the service with no app update. This repository is
-a working plugin with fake data: change it into the service you want, step by step, and check each step with the
-commands below.
+A TypeType plugin is a WebAssembly module that a TypeType server runs in a sandbox (Extism). It is one of two kinds:
+
+- a **service** adds a video service: every app (web, Android, TV, Kodi) then shows it with no app update;
+- a plugin **linked to accounts** is turned on by each user for themselves, in the Plugins section of their
+  settings. It receives what that user plays and acts for them with the fields they fill in, such as a token.
+
+This repository holds a working example of each, with fake data. The default build is the service; `--features
+account` builds the plugin linked to accounts. Change the one you need into your plugin, step by step, check each
+step with the commands below, and delete the other.
 
 ## Rules that are never optional
 
-- The plugin reads public data only. No account, no login, no cookies, no paywall or DRM workaround, nothing that
+- A service reads public data only. No account, no login, no cookies, no paywall or DRM workaround, nothing that
   breaks the service's terms.
+- A plugin linked to accounts acts only for the user who turned it on, with what that user gave it, and only toward
+  the hosts in its manifest. Never log, store, return or put in an error a secret a user typed: the server mutes the
+  logs and takes secrets out of errors and the store, but the plugin must not rely on that.
 - Ask for the fewest hosts that work. Every host goes in the manifest and the server admin approves each one.
 - Never panic and never block: return an error report instead. A panic ends the call as `plugin_error`, and
   repeated failures pause the plugin on the server.
@@ -18,8 +26,10 @@ commands below.
 
 ## What is in this repository
 
-- `src/lib.rs`: the exported functions and the manifest.
-- `src/service.rs`: the service itself, with the fake catalog to replace, and its unit tests.
+- `src/lib.rs`: the exported functions and the manifest of each example.
+- `src/service.rs`: the service example, with the fake catalog to replace, and its unit tests.
+- `src/account.rs`: the example linked to accounts: it sets a status line on a status page with the user's token,
+  and its unit tests.
 - `src/protocol.rs`: the protocol v1 types. Do not change their JSON shape: the server reads exactly these fields.
 - `.github/workflows/release.yml`: on a `v*` tag, tests, builds the `.wasm`, checks it with the server engine,
   attests the build and publishes the release. It must stay on GitHub Actions: only they sign the attestation the
@@ -75,6 +85,47 @@ Streams: give `hls` (a master playlist) or `dash` (an MPD) when the service has 
 `muxed`, `video` or `audio`, `mimeType`, `height`, `fps` and `contentLength`. Use absolute https URLs on hosts listed in
 `network.media`.
 
+## Plugins linked to accounts
+
+Build and check the example with `--features account`. To ship it, set `default = ["account"]` under `[features]`
+in `Cargo.toml`, so the CI and the release build it, then delete `src/service.rs` and the service manifest.
+
+- The manifest declares `"capabilities": ["playback"]` and no service function. `network.urls` stays empty.
+- `account.settings` (at most 8) are the fields each user fills in: `{key, label, description, type, default}`
+  with `type` one of `string`, `bool` or `secret`. Keys are lowercase letters, digits and `_`. A secret is
+  encrypted on the server, never shown again, and only given to this plugin for this user.
+- `network.fetch` lists the hosts the plugin calls. For a plugin linked to accounts, `tt_http_fetch` also accepts
+  `PUT`, `PATCH` and `DELETE`. `network.sockets` lists the hosts it may keep a WebSocket open to.
+- The admin approves all of it when installing. Each user then sees what the plugin receives and the hosts it can
+  reach before turning it on; turning it off deletes what they gave it.
+
+The server calls these exports, one at a time for each user and in order:
+
+| Export | Input | When |
+| --- | --- | --- |
+| `playback` | `{account, event}` | the user starts, pauses, seeks, changes video or stops; once a minute while nothing changes |
+| `socket_message` | `{account, socket, text, tooLarge, dropped, closed, reason}` | a socket the plugin opened for this user receives a text message or closes |
+| `timer` | `{account, timer}` | a timer the plugin set for this user fires |
+
+`account` is `{id, settings, secrets}`: `id` is opaque and different for every plugin, settings are strings
+(`"true"` for a bool). `event` is `{state, videoUrl, title, channelName, channelUrl, thumbnailUrl, positionMs,
+durationMs, isLive, speed, at}` with `state` one of `playing`, `paused` or `stopped`; a stopped event carries no
+video, and an app that stops reporting for 2 minutes counts as stopped. The result of these exports is ignored;
+an error report is only recorded for the admin.
+
+While it runs for a user, the plugin can also call these host functions, which answer `{ok}` or
+`{ok: false, error: {code, detail}}`:
+
+- `tt_socket_open` `{id, url, headers}`: a `wss://` URL on port 443 of a `network.sockets` host. At most 2 sockets
+  per user and 200 per plugin. Messages arrive in `socket_message`: at most 256 KiB each (a larger one arrives as
+  `tooLarge`), 120 a minute (`dropped` counts the skipped ones).
+- `tt_socket_send` `{id, text}`: at most 64 KiB, 120 a minute. `tt_socket_close` `{id}`.
+- `tt_timer_set` `{id, delayMs}`: calls `timer` once after 1 second to 15 minutes; set it again to repeat. At most
+  8 per user. `tt_timer_clear` `{id}`.
+
+Sockets and timers belong to the user: they close when the user turns the plugin off, changes its fields, or is
+idle for 10 minutes with nothing open. `./typetype-plugin protocol` lists every type and limit.
+
 ## Errors
 
 Report who is at fault with one of these codes. The apps show the matching message and name your plugin:
@@ -124,10 +175,14 @@ WASM=target/wasm32-unknown-unknown/release/<crate>.wasm
 ./typetype-plugin test $WASM                # the manifest tests, against the real service
 ./typetype-plugin run $WASM search "query"  # any function: search, video, channel, comments, trending, resolve
 ./typetype-plugin run -settings settings.json -v $WASM video "https://..."
+./typetype-plugin run -account account.json $WASM playback playing "https://..." "A title"
 ./typetype-plugin protocol                  # every function, type and limit, from the server's own types
 ```
 
-`-settings` takes a JSON object of setting values, `-v` prints the plugin logs. Before you call the work done,
+`-settings` takes a JSON object of setting values, `-v` prints the plugin logs. `-account` takes
+`{"settings": {...}, "secrets": {...}}` as a user would fill them in; the plugin logs of such a call are never
+printed and secrets are taken out of the output. Sockets and timers answer `no_session` in the tool, since only
+the server keeps a session for each user: try them on your own server. Before you call the work done,
 run `test` and one `run` of every capability against the real service, and check that a missing video gives
 `upstream_not_found`.
 
@@ -135,7 +190,8 @@ run `test` and one `run` of every capability against the real service, and check
 
 As an admin of your own server, send the build to `POST /admin/plugins/upload` with `{"wasm": "<base64>"}`. The
 first answer is `409 plugin_approval_required` with the hosts to approve: send the same body again with
-`"approve": <that policy>`. The service then shows in every app. A `409 plugin_host_taken` means another plugin in
+`"approve": <that policy>`. The service then shows in every app; a plugin linked to accounts shows in the Plugins section of each user's
+settings. A `409 plugin_host_taken` means another plugin in
 service already owns the links of one of your `network.urls` hosts: disable it, or claim other hosts.
 
 ## Publish
